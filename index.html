@@ -257,8 +257,11 @@ input,select,textarea,button{font-family:inherit}
   color:var(--fg);cursor:pointer;flex:1;font-size:.58em;font-weight:600;letter-spacing:.18em;
   padding:.65em 1em;text-transform:uppercase;transition:all .2s;
 }
-.btn-complete:hover:not(:disabled){background:rgba(155,241,255,.25);border-color:var(--accent);color:var(--accent)}
+.btn-complete:hover:not(:disabled):not(.done){background:rgba(155,241,255,.25);border-color:var(--accent);color:var(--accent)}
 .btn-complete:disabled{cursor:default}
+.btn-complete.done{cursor:pointer}
+.btn-complete.done:hover{background:rgba(236,141,129,.12);border-color:rgba(236,141,129,.45);color:rgba(236,141,129,.9)}
+.btn-complete.done:hover::after{content:' — Undo?'}
 .tile-card.completed .btn-complete{background:rgba(135,197,164,.22);border-color:rgba(135,197,164,.45);color:rgba(255,255,255,.75)}
 .btn-icon{
   appearance:none;background:rgba(255,255,255,.08);border:solid 1px rgba(255,255,255,.18);
@@ -972,7 +975,7 @@ function renderCard(h){
   const completeBtn=exp
     ?`<button class="btn-complete" disabled style="opacity:.4">Expired</button>`
     :done
-      ?`<button class="btn-complete" disabled>✓ ${dl}</button>`
+      ?`<button class="btn-complete done" onclick="unmarkComplete('${esc(h.id)}')" title="Click to undo">✓ ${dl}</button>`
       :`<button class="btn-complete" onclick="markComplete('${esc(h.id)}')">✓ Mark Complete</button>`;
   return `
 <article class="${cls}" data-cadence="${esc(h.cadence)}" data-id="${esc(h.id)}" draggable="true"
@@ -1065,6 +1068,16 @@ function markComplete(id){
   save(data); renderHabits();
   const s=streak(habit);
   toast(`✓ "${habit.name}" marked complete!`+(s>1?` ${s}-${habit.cadence} streak!`:''));
+}
+
+function unmarkComplete(id){
+  const data=load(), habit=data.habits.find(h=>h.id===id);
+  if(!habit) return;
+  const ec=effectiveCadence(habit);
+  const cur=periodKey(ec,new Date());
+  habit.completions=(habit.completions||[]).filter(c=>periodKey(ec,new Date(c))!==cur);
+  save(data); renderHabits();
+  toast(`"${habit.name}" unchecked for this period.`);
 }
 
 /* ============================================================
