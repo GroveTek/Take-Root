@@ -244,10 +244,27 @@ input,select,textarea,button{font-family:inherit}
 .tile-card.is-dragging{opacity:.3;transform:scale(.97);transition:opacity .15s,transform .15s}
 .tile-card.drop-left{box-shadow:-4px 0 0 0 var(--accent)}
 .tile-card.drop-right{box-shadow:4px 0 0 0 var(--accent)}
+.tile-card.has-custom-color::before{background-color:var(--habit-color)!important}
 @media(max-width:1280px){.tile-card{height:19em}}
 @media(max-width:980px){.tile-card{width:50%!important}}
 @media(max-width:736px){.tile-card{height:15em}.tile-content{padding:1.1em 1.25em .9em}.tile-name{font-size:1.25em}.tile-meta{margin-bottom:.5em}}
 @media(max-width:480px){.tiles{display:block}.tile-card{height:14em;width:100%!important}.tile-card:nth-child(4n+2),.tile-card:nth-child(4n+3){width:100%!important}}
+
+/* =========================================================
+   COLOR SWATCHES
+   ========================================================= */
+#color-swatches{display:flex;gap:.5em;flex-wrap:wrap;align-items:center;margin-top:.1em}
+.color-swatch{
+  appearance:none;border:2px solid rgba(255,255,255,.2);border-radius:50%;
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+  flex-shrink:0;height:1.75em;width:1.75em;padding:0;
+  transition:transform .15s,border-color .15s,box-shadow .15s;
+}
+.color-swatch:hover{transform:scale(1.18);border-color:rgba(255,255,255,.55)}
+.color-swatch.selected{border-color:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.45);transform:scale(1.12)}
+.swatch-auto{background:conic-gradient(#6fc3df 0deg,#8d82c4 72deg,#87c5a4 144deg,#ec8d81 216deg,#c97bd1 288deg,#6fc3df 360deg)}
+.swatch-custom{position:relative;overflow:hidden;background:conic-gradient(red 0deg,#ff0 60deg,lime 120deg,cyan 180deg,blue 240deg,magenta 300deg,red 360deg)}
+.swatch-custom input[type=color]{position:absolute;inset:-4px;opacity:0;cursor:pointer;width:calc(100% + 8px);height:calc(100% + 8px);border:0;padding:0}
 
 /* =========================================================
    CUSTOM CADENCE BUILDER
@@ -653,6 +670,24 @@ body.is-preload *{animation:none!important;transition:none!important}
         </div>
         <div class="cc-preview" id="cc-preview-label"></div>
       </div>
+      <!-- Color picker -->
+      <div class="field">
+        <label>Card Color</label>
+        <div id="color-swatches">
+          <button type="button" class="color-swatch swatch-auto selected" id="swatch-auto" data-color="" onclick="pickSwatch(this,'')" title="Auto — follows cadence"></button>
+          <button type="button" class="color-swatch" data-color="#9bf1ff" style="background:#9bf1ff" onclick="pickSwatch(this,'#9bf1ff')" title="Cyan"></button>
+          <button type="button" class="color-swatch" data-color="#8d82c4" style="background:#8d82c4" onclick="pickSwatch(this,'#8d82c4')" title="Purple"></button>
+          <button type="button" class="color-swatch" data-color="#87c5a4" style="background:#87c5a4" onclick="pickSwatch(this,'#87c5a4')" title="Green"></button>
+          <button type="button" class="color-swatch" data-color="#6fc3df" style="background:#6fc3df" onclick="pickSwatch(this,'#6fc3df')" title="Sky Blue"></button>
+          <button type="button" class="color-swatch" data-color="#ec8d81" style="background:#ec8d81" onclick="pickSwatch(this,'#ec8d81')" title="Coral"></button>
+          <button type="button" class="color-swatch" data-color="#c97bd1" style="background:#c97bd1" onclick="pickSwatch(this,'#c97bd1')" title="Violet"></button>
+          <button type="button" class="color-swatch" data-color="#f4c56e" style="background:#f4c56e" onclick="pickSwatch(this,'#f4c56e')" title="Amber"></button>
+          <button type="button" class="color-swatch" data-color="#e88ea0" style="background:#e88ea0" onclick="pickSwatch(this,'#e88ea0')" title="Rose"></button>
+          <label class="color-swatch swatch-custom" id="swatch-custom-label" title="Custom color">
+            <input type="color" id="habit-color-custom" value="#9bf1ff" oninput="pickCustom(this.value)">
+          </label>
+        </div>
+      </div>
       <div class="field">
         <label>Duration</label>
         <div class="radio-group">
@@ -821,6 +856,42 @@ function customLabel(cc){
   if(cc.type==='daily') return cc.time?fmt12(cc.time)+' every day':'Every day';
   if(cc.type==='weekly') return t+CC_DAYS[cc.day||0];
   return t+CC_NTH[(cc.nth||1)-1]+' '+CC_DAYS[cc.weekday||0]+' of the month';
+}
+
+/* ============================================================
+   HABIT COLOR PICKER
+   ============================================================ */
+let _habitColor='';
+
+function pickSwatch(el,color){
+  _habitColor=color;
+  document.querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('selected'));
+  if(el) el.classList.add('selected');
+  // Reset custom swatch back to rainbow when a preset is chosen
+  const cl=document.getElementById('swatch-custom-label');
+  if(cl&&el!==cl) cl.style.background='';
+  if(color) document.getElementById('habit-color-custom').value=color;
+}
+
+function pickCustom(color){
+  _habitColor=color;
+  document.querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('selected'));
+  const cl=document.getElementById('swatch-custom-label');
+  if(cl){ cl.classList.add('selected'); cl.style.background=color; }
+}
+
+function resetSwatches(color){
+  document.querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('selected'));
+  const cl=document.getElementById('swatch-custom-label');
+  if(cl) cl.style.background='';
+  _habitColor=color||'';
+  if(!color){
+    const a=document.getElementById('swatch-auto'); if(a) a.classList.add('selected');
+  } else {
+    const preset=document.querySelector(`#color-swatches .color-swatch[data-color="${color}"]`);
+    if(preset){ preset.classList.add('selected'); }
+    else if(cl){ cl.classList.add('selected'); cl.style.background=color; document.getElementById('habit-color-custom').value=color; }
+  }
 }
 
 function toggleCadenceMode(sel){
@@ -995,7 +1066,8 @@ function renderCard(h){
         cadSub=h.cadence==='custom'&&h.customCadence
           ?customLabel(h.customCadence)
           :h.cadence.charAt(0).toUpperCase()+h.cadence.slice(1);
-  const cls=['tile-card',done?'completed':'',exp?'expired':''].filter(Boolean).join(' ');
+  const cls=['tile-card',done?'completed':'',exp?'expired':'',h.color?'has-custom-color':''].filter(Boolean).join(' ');
+  const colorStyle=h.color?` style="--habit-color:${esc(h.color)}"`:'';
   const flameSVG=`<svg viewBox="0 0 10 14" width=".85em" height="1.2em" fill="currentColor" aria-hidden="true"><path d="M5 0C3.5 2.5 1 5 1 8.5a4 4 0 0 0 8 0C9 5 6.5 2.5 5 0zm0 11.5a1.5 1.5 0 0 1-1.5-1.5c0-1.5 1.5-3 1.5-3s1.5 1.5 1.5 3A1.5 1.5 0 0 1 5 11.5z"/></svg>`;
   const streakEl=s>0
     ?`<div class="streak-badge"><span style="color:var(--accent)">${flameSVG}</span><span class="streak-num">${s}</span><span class="streak-lbl">streak</span></div>`
@@ -1006,7 +1078,7 @@ function renderCard(h){
       ?`<button class="btn-complete done" onclick="unmarkComplete('${esc(h.id)}')" title="Click to undo">✓ ${dl}</button>`
       :`<button class="btn-complete" onclick="markComplete('${esc(h.id)}')">✓ Mark Complete</button>`;
   return `
-<article class="${cls}" data-cadence="${esc(h.cadence)}" data-id="${esc(h.id)}" draggable="true"
+<article class="${cls}" data-cadence="${esc(h.cadence)}" data-id="${esc(h.id)}" draggable="true"${colorStyle}
   ondragstart="dragStart(event,'${esc(h.id)}')"
   ondragover="dragOver(event,'${esc(h.id)}')"
   ondragleave="dragLeave(event)"
@@ -1043,7 +1115,7 @@ function renderMiniRow(h){
   const ec=effectiveCadence(h);
   const keys=new Set((h.completions||[]).map(c=>periodKey(ec,new Date(c))));
   const n=dotCountForCadence(ec);
-  const col=CADENCE_COLORS[h.cadence]||'#9bf1ff';
+  const col=h.color||CADENCE_COLORS[h.cadence]||'#9bf1ff';
   const exp=expired(h);
   const cadSub=h.cadence==='custom'&&h.customCadence
     ?customLabel(h.customCadence)
@@ -1066,7 +1138,7 @@ function renderMiniRow(h){
   const trashSVG=`<svg viewBox="0 0 14 16" width=".9em" height="1em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1 4h12M5 4V2.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5V4M2.5 4l.8 10a1 1 0 0 0 1 .9h5.4a1 1 0 0 0 1-.9L11.5 4"/><line x1="5.5" y1="7.5" x2="5.5" y2="11.5"/><line x1="8.5" y1="7.5" x2="8.5" y2="11.5"/></svg>`;
   return `<div class="mini-row" data-id="${esc(h.id)}">
     <div class="mini-info">
-      <span class="mini-name${exp?' mini-expired':''}">${esc(h.name)}</span>
+      <span class="mini-name${exp?' mini-expired':''}"${h.color?` style="color:${h.color}"`:''}>${esc(h.name)}</span>
       <span class="mini-cadence">${esc(cadSub)}</span>
     </div>
     <div class="mini-dots">${dots}</div>
@@ -1168,6 +1240,7 @@ function openAddModal(){
   document.getElementById('cc-weekly-opts').hidden=false;
   document.getElementById('cc-monthly-opts').hidden=true;
   document.getElementById('cc-preview-label').textContent='';
+  resetSwatches('');
   openModal('habit-modal');
 }
 
@@ -1204,6 +1277,7 @@ function openEditModal(id){
     }
     updateCadencePreview();
   }
+  resetSwatches(habit.color||'');
   openModal('habit-modal');
 }
 
@@ -1222,7 +1296,7 @@ function previewHabit(e){
     cc.label=customLabel(cc);
     customCadence=cc;
   }
-  _pendingHabit={id,name,cadence,duration,customCadence};
+  _pendingHabit={id,name,cadence,duration,customCadence,color:_habitColor||null};
 
   const isEdit=!!id;
   document.getElementById('hc-title').textContent=isEdit?'Update Habit':'Confirm New Habit';
@@ -1238,14 +1312,14 @@ function previewHabit(e){
 
 function confirmSaveHabit(){
   if(!_pendingHabit) return;
-  const {id,name,cadence,duration,customCadence}=_pendingHabit;
+  const {id,name,cadence,duration,customCadence,color}=_pendingHabit;
   const data=load();
   if(id){
     const idx=data.habits.findIndex(h=>h.id===id);
-    if(idx>=0) data.habits[idx]={...data.habits[idx],name,cadence,duration,customCadence:customCadence||null,_v:SCHEMA_VERSION};
+    if(idx>=0) data.habits[idx]={...data.habits[idx],name,cadence,duration,customCadence:customCadence||null,color:color||null,_v:SCHEMA_VERSION};
     toast(`"${name}" updated.`);
   } else {
-    data.habits.push({id:uid(),name,cadence,duration,customCadence:customCadence||null,completions:[],createdAt:new Date().toISOString(),_v:SCHEMA_VERSION});
+    data.habits.push({id:uid(),name,cadence,duration,customCadence:customCadence||null,color:color||null,completions:[],createdAt:new Date().toISOString(),_v:SCHEMA_VERSION});
     toast(`"${name}" added!`);
   }
   save(data);
