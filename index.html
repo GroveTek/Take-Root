@@ -602,9 +602,17 @@ body.is-preload *{animation:none!important;transition:none!important}
           <div class="field">
             <label for="cc-type">Repeats</label>
             <select id="cc-type" onchange="toggleCCType(this)">
+              <option value="daily">Every Day</option>
               <option value="weekly">Every Week</option>
               <option value="monthly">Every Month</option>
             </select>
+          </div>
+        </div>
+        <!-- Daily opts -->
+        <div id="cc-daily-opts" class="cc-row" hidden>
+          <div class="field">
+            <label for="cc-time-d">Time (optional)</label>
+            <input type="time" id="cc-time-d" oninput="updateCadencePreview()">
           </div>
         </div>
         <!-- Weekly opts -->
@@ -822,6 +830,7 @@ function fmt12(t){
 function customLabel(cc){
   if(!cc) return 'Custom';
   const t=cc.time?fmt12(cc.time)+' every ':'Every ';
+  if(cc.type==='daily') return cc.time?fmt12(cc.time)+' every day':'Every day';
   if(cc.type==='weekly') return t+CC_DAYS[cc.day||0];
   return t+CC_NTH[(cc.nth||1)-1]+' '+CC_DAYS[cc.weekday||0]+' of the month';
 }
@@ -832,9 +841,10 @@ function toggleCadenceMode(sel){
 }
 
 function toggleCCType(sel){
-  const isMonthly=sel.value==='monthly';
-  document.getElementById('cc-weekly-opts').hidden=isMonthly;
-  document.getElementById('cc-monthly-opts').hidden=!isMonthly;
+  const type=sel.value;
+  document.getElementById('cc-daily-opts').hidden=type!=='daily';
+  document.getElementById('cc-weekly-opts').hidden=type!=='weekly';
+  document.getElementById('cc-monthly-opts').hidden=type!=='monthly';
   updateCadencePreview();
 }
 
@@ -845,9 +855,8 @@ function updateCadencePreview(){
 
 function readCCForm(){
   const type=document.getElementById('cc-type').value;
-  if(type==='weekly'){
-    return {type:'weekly',day:+document.getElementById('cc-day').value,time:document.getElementById('cc-time-w').value||''};
-  }
+  if(type==='daily') return {type:'daily',time:document.getElementById('cc-time-d').value||''};
+  if(type==='weekly') return {type:'weekly',day:+document.getElementById('cc-day').value,time:document.getElementById('cc-time-w').value||''};
   return {type:'monthly',nth:+document.getElementById('cc-nth').value,weekday:+document.getElementById('cc-weekday').value,time:document.getElementById('cc-time-m').value||''};
 }
 
@@ -1091,6 +1100,7 @@ function openAddModal(){
   document.getElementById('edit-id').value='';
   document.getElementById('dur-date-wrap').hidden=true;
   document.getElementById('custom-cadence-wrap').hidden=true;
+  document.getElementById('cc-daily-opts').hidden=true;
   document.getElementById('cc-weekly-opts').hidden=false;
   document.getElementById('cc-monthly-opts').hidden=true;
   document.getElementById('cc-preview-label').textContent='';
@@ -1115,10 +1125,12 @@ function openEditModal(id){
   if(isCustom&&habit.customCadence){
     const cc=habit.customCadence;
     document.getElementById('cc-type').value=cc.type||'weekly';
-    const isMonthly=cc.type==='monthly';
-    document.getElementById('cc-weekly-opts').hidden=isMonthly;
-    document.getElementById('cc-monthly-opts').hidden=!isMonthly;
-    if(isMonthly){
+    document.getElementById('cc-daily-opts').hidden=cc.type!=='daily';
+    document.getElementById('cc-weekly-opts').hidden=cc.type!=='weekly';
+    document.getElementById('cc-monthly-opts').hidden=cc.type!=='monthly';
+    if(cc.type==='daily'){
+      document.getElementById('cc-time-d').value=cc.time||'';
+    } else if(cc.type==='monthly'){
       document.getElementById('cc-nth').value=cc.nth||1;
       document.getElementById('cc-weekday').value=cc.weekday||0;
       document.getElementById('cc-time-m').value=cc.time||'';
