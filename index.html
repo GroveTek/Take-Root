@@ -99,12 +99,9 @@ input,select,textarea,button{font-family:inherit}
   #filter-bar{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:.4em}
   #filter-bar::-webkit-scrollbar{display:none}
   .filter-btn{flex-shrink:0}
+  #view-toggle-btn{display:none}
   #footer{padding-bottom:5em}
   #discord-btn{bottom:5.5em;right:1em}
-  #banner{min-height:auto;padding:2.5em 0 1.5em}
-  .banner-title{font-size:2em}
-  .banner-sub{font-size:.82em}
-  .banner-cta .button{font-size:.7em;padding:0 1em;height:2.4em;line-height:calc(2.4em - 4px)}
   .field input[type=text],.field input[type=date],.field input[type=time],.field select{font-size:1rem}
   .btn-icon{width:3em;height:3em;line-height:3em}
   .form-actions{flex-direction:column-reverse}
@@ -121,8 +118,6 @@ input,select,textarea,button{font-family:inherit}
     padding-bottom:max(1.5em,env(safe-area-inset-bottom,0px));
   }
   .dash-grid{grid-template-columns:1fr 1fr}
-  .banner-title{font-size:1.8em}
-  .banner-sub{display:none}
 }
 
 /* =========================================================
@@ -165,33 +160,6 @@ input,select,textarea,button{font-family:inherit}
 .button.danger:hover{box-shadow:inset 0 0 0 2px var(--c-monthly);color:var(--c-monthly);border-color:transparent}
 
 /* =========================================================
-   BANNER (no stats)
-   ========================================================= */
-#banner{
-  background:var(--bg-hd);
-  background-image:
-    radial-gradient(ellipse 60% 80% at 15% 50%,rgba(111,195,223,.18) 0%,transparent 100%),
-    radial-gradient(ellipse 60% 80% at 85% 50%,rgba(141,130,196,.18) 0%,transparent 100%);
-  display:flex;align-items:center;min-height:40vh;
-  margin-top:var(--header-h);padding:4em 0 3em;position:relative;
-}
-#banner::after{
-  background:linear-gradient(to bottom,transparent 90%,var(--bg) 100%);
-  bottom:0;content:'';display:block;height:4em;left:0;position:absolute;width:100%;pointer-events:none;
-}
-.banner-inner{
-  display:flex;flex-direction:column;gap:2em;
-  padding-left:max(2em,env(safe-area-inset-left,0px));
-  padding-right:max(2em,env(safe-area-inset-right,0px));
-  padding-block:0;width:100%;max-width:72em;margin:0 auto;
-}
-.banner-title{font-size:3em;line-height:1.1;margin:0;text-wrap:balance}
-.banner-title::after{background:var(--accent);content:'';display:block;height:3px;margin-top:.5em;width:2.2em}
-.banner-sub{color:var(--fg-m);font-size:.95em;margin:.6em 0 0}
-.banner-cta{display:flex;gap:1em;flex-wrap:wrap}
-@media(max-width:736px){#banner{min-height:auto;padding:3em 0 2em}.banner-title{font-size:2.2em}}
-
-/* =========================================================
    FILTER BAR
    ========================================================= */
 #filter-bar{
@@ -211,7 +179,7 @@ input,select,textarea,button{font-family:inherit}
 /* =========================================================
    TILES
    ========================================================= */
-#main{flex:1}
+#main{flex:1;margin-top:var(--header-h)}
 .tiles{display:flex;flex-wrap:wrap;border-top:0}
 .tile-card{
   align-items:flex-end;
@@ -433,6 +401,35 @@ input,select,textarea,button{font-family:inherit}
 .mob-action.add{color:var(--fg)}
 .mob-action-icon{font-size:1.1em;line-height:1;font-weight:400}
 .mob-action-lbl{font-size:.48em;font-weight:600;letter-spacing:.2em;text-transform:uppercase}
+.mob-action.view-active{color:var(--accent)}
+
+/* =========================================================
+   MINIMALIST LIST VIEW
+   ========================================================= */
+#view-toggle-btn{margin-left:auto;flex-shrink:0}
+.mini-list{display:flex;flex-direction:column;border-top:1px solid var(--border)}
+.mini-row{
+  display:flex;align-items:center;gap:1em;
+  padding:.85em max(1.5em,env(safe-area-inset-left,0px));
+  border-bottom:1px solid var(--border);transition:background .15s;
+}
+.mini-row:hover{background:rgba(255,255,255,.025)}
+.mini-info{flex:1;min-width:0;display:flex;align-items:baseline;gap:.55em;flex-wrap:wrap}
+.mini-name{font-size:.9em;font-weight:600}
+.mini-name.mini-expired{opacity:.35;text-decoration:line-through}
+.mini-cadence{color:var(--fg-m);font-size:.62em;letter-spacing:.06em;white-space:nowrap}
+.mini-dots{display:flex;gap:.38em;align-items:center;flex-shrink:0}
+.mini-dot{
+  width:.6em;height:.6em;border-radius:50%;
+  border:1.5px solid currentColor;display:inline-block;flex-shrink:0;
+  transition:opacity .15s;
+}
+.mini-dot.filled{background:currentColor}
+.mini-dot.current{cursor:pointer}
+.mini-dot.current:hover{opacity:.45}
+.mini-row-actions{display:flex;gap:.2em;opacity:0;transition:opacity .15s;flex-shrink:0}
+.mini-row:hover .mini-row-actions,.mini-row:focus-within .mini-row-actions{opacity:1}
+@media(max-width:736px){.mini-row-actions{opacity:.45}.mini-dots{gap:.32em}.mini-dot{width:.52em;height:.52em}}
 
 /* =========================================================
    TOAST / SCROLLBAR
@@ -476,6 +473,10 @@ body.is-preload *{animation:none!important;transition:none!important}
     <span class="mob-action-icon">↓</span>
     <span class="mob-action-lbl">Export</span>
   </button>
+  <button class="mob-action" id="mob-view-btn" onclick="toggleView()">
+    <span class="mob-action-icon" id="mob-view-icon"><svg viewBox="0 0 16 12" width="1em" height=".75em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><line x1="1" y1="1" x2="15" y2="1"/><line x1="1" y1="6" x2="15" y2="6"/><line x1="1" y1="11" x2="15" y2="11"/></svg></span>
+    <span class="mob-action-lbl">View</span>
+  </button>
 </div>
 
 <!-- ===== SLIDE MENU ===== -->
@@ -514,20 +515,6 @@ body.is-preload *{animation:none!important;transition:none!important}
   </ul>
 </nav>
 
-<!-- ===== BANNER ===== -->
-<section id="banner">
-  <div class="banner-inner">
-    <div>
-      <h1 class="banner-title">Your Habits</h1>
-      <p class="banner-sub">Build consistency. Track streaks. Stay accountable.</p>
-    </div>
-    <div class="banner-cta">
-      <a href="#habits-section" class="button primary">View Habits ↓</a>
-      <a href="#" class="button" onclick="openAddModal();return false">+ Add Habit</a>
-    </div>
-  </div>
-</section>
-
 <!-- ===== MAIN ===== -->
 <div id="main">
   <div id="filter-bar">
@@ -540,14 +527,15 @@ body.is-preload *{animation:none!important;transition:none!important}
     <button class="filter-btn" onclick="setFilter('bi-weekly',this)">Bi-Weekly</button>
     <button class="filter-btn" onclick="setFilter('monthly',this)">Monthly</button>
     <button class="filter-btn" onclick="setFilter('custom',this)">Custom</button>
+    <button class="filter-btn" id="view-toggle-btn" onclick="toggleView()">Minimalist</button>
   </div>
   <section id="habits-section" class="tiles" aria-label="Habits"></section>
   <div id="empty-state" hidden>
     <div class="empty-icon"><svg viewBox="0 0 48 48" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="6" width="32" height="38" rx="2"/><line x1="16" y1="16" x2="32" y2="16"/><line x1="16" y1="23" x2="32" y2="23"/><line x1="16" y1="30" x2="24" y2="30"/></svg></div>
-    <h3>No habits yet</h3>
-    <p>Add your first habit to start building streaks.</p>
+    <h3>No habits here</h3>
+    <p>Click <strong>+ Add Habit</strong> to get started.</p>
     <br>
-    <button class="button primary" onclick="openAddModal()">+ Add Your First Habit</button>
+    <button class="button primary" onclick="openAddModal()">+ Add Habit</button>
   </div>
 </div>
 
@@ -947,6 +935,31 @@ function durText(h){ return (!h.duration||h.duration==='indefinite')?'Indefinite
 function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) }
 
 /* ============================================================
+   VIEW MODE (grid / minimalist)
+   ============================================================ */
+let viewMode=(()=>{ try{ return localStorage.getItem('habitViewMode')||'grid'; }catch(e){ return 'grid'; } })();
+
+const _listSVG=`<svg viewBox="0 0 16 12" width="1em" height=".75em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><line x1="1" y1="1" x2="15" y2="1"/><line x1="1" y1="6" x2="15" y2="6"/><line x1="1" y1="11" x2="15" y2="11"/></svg>`;
+const _gridSVG=`<svg viewBox="0 0 14 14" width=".9em" height=".9em" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="5" height="5" rx=".5"/><rect x="8" y="1" width="5" height="5" rx=".5"/><rect x="1" y="8" width="5" height="5" rx=".5"/><rect x="8" y="8" width="5" height="5" rx=".5"/></svg>`;
+
+function syncViewToggle(){
+  const isMin=viewMode==='minimalist';
+  const btn=document.getElementById('view-toggle-btn');
+  const mob=document.getElementById('mob-view-btn');
+  const mobIcon=document.getElementById('mob-view-icon');
+  if(btn){ btn.classList.toggle('active',isMin); btn.textContent=isMin?'Grid':'Minimalist'; }
+  if(mob){ mob.classList.toggle('view-active',isMin); }
+  if(mobIcon){ mobIcon.innerHTML=isMin?_gridSVG:_listSVG; }
+}
+
+function toggleView(){
+  viewMode=viewMode==='grid'?'minimalist':'grid';
+  try{ localStorage.setItem('habitViewMode',viewMode); }catch(e){}
+  syncViewToggle();
+  renderHabits();
+}
+
+/* ============================================================
    FILTER + RENDER
    ============================================================ */
 let activeFilter='all';
@@ -965,9 +978,15 @@ function renderHabits(){
     filtered=all.filter(h=>h.cadence===activeFilter);
   const grid=document.getElementById('habits-section');
   const empty=document.getElementById('empty-state');
-  if(filtered.length===0){ grid.innerHTML=''; empty.hidden=false; return; }
+  if(filtered.length===0){ grid.innerHTML=''; grid.className=''; empty.hidden=false; return; }
   empty.hidden=true;
-  grid.innerHTML=filtered.map(renderCard).join('');
+  if(viewMode==='minimalist'){
+    grid.className='mini-list';
+    grid.innerHTML=filtered.map(renderMiniRow).join('');
+  } else {
+    grid.className='tiles';
+    grid.innerHTML=filtered.map(renderCard).join('');
+  }
 }
 
 function renderCard(h){
@@ -1011,6 +1030,51 @@ function renderCard(h){
     </div>
   </div>
 </article>`;
+}
+
+/* ============================================================
+   MINIMALIST VIEW RENDER
+   ============================================================ */
+function dotCountForCadence(ec){
+  switch(ec){ case 'hourly':return 12; case 'weekly':return 8; case 'bi-weekly':return 6; case 'monthly':return 12; default:return 7; }
+}
+
+function renderMiniRow(h){
+  const ec=effectiveCadence(h);
+  const keys=new Set((h.completions||[]).map(c=>periodKey(ec,new Date(c))));
+  const n=dotCountForCadence(ec);
+  const col=CADENCE_COLORS[h.cadence]||'#9bf1ff';
+  const exp=expired(h);
+  const cadSub=h.cadence==='custom'&&h.customCadence
+    ?customLabel(h.customCadence)
+    :h.cadence.charAt(0).toUpperCase()+h.cadence.slice(1);
+  let dates=[],check=new Date();
+  for(let i=0;i<n;i++){ dates.unshift(new Date(check)); check=prevPeriod(ec,check); }
+  const curKey=periodKey(ec,new Date());
+  const dots=dates.map(d=>{
+    const k=periodKey(ec,d);
+    const filled=keys.has(k);
+    const isCurrent=k===curKey;
+    const cls=`mini-dot${filled?' filled':''}${isCurrent&&!exp?' current':''}`;
+    if(isCurrent&&!exp){
+      const action=filled?`unmarkComplete('${esc(h.id)}')`:`markComplete('${esc(h.id)}')`;
+      return `<span class="${cls}" style="color:${col}" onclick="${action}" title="${filled?'Undo completion':'Mark complete'}"></span>`;
+    }
+    return `<span class="${cls}" style="color:${col}"></span>`;
+  }).join('');
+  const penSVG=`<svg viewBox="0 0 14 14" width=".9em" height=".9em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2 L12 4 L5 11 L2 12 L3 9 Z"/><line x1="8.5" y1="3.5" x2="10.5" y2="5.5"/></svg>`;
+  const trashSVG=`<svg viewBox="0 0 14 16" width=".9em" height="1em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1 4h12M5 4V2.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5V4M2.5 4l.8 10a1 1 0 0 0 1 .9h5.4a1 1 0 0 0 1-.9L11.5 4"/><line x1="5.5" y1="7.5" x2="5.5" y2="11.5"/><line x1="8.5" y1="7.5" x2="8.5" y2="11.5"/></svg>`;
+  return `<div class="mini-row" data-id="${esc(h.id)}">
+    <div class="mini-info">
+      <span class="mini-name${exp?' mini-expired':''}">${esc(h.name)}</span>
+      <span class="mini-cadence">${esc(cadSub)}</span>
+    </div>
+    <div class="mini-dots">${dots}</div>
+    <div class="mini-row-actions">
+      <button class="btn-icon" title="Edit" onclick="openEditModal('${esc(h.id)}')">${penSVG}</button>
+      <button class="btn-icon del" title="Delete" onclick="confirmDelete('${esc(h.id)}','${esc(h.name)}')">${trashSVG}</button>
+    </div>
+  </div>`;
 }
 
 /* ============================================================
@@ -1481,6 +1545,7 @@ document.addEventListener('keydown',e=>{
 });
 
 document.addEventListener('DOMContentLoaded',()=>{
+  syncViewToggle();
   renderHabits();
   setTimeout(()=>document.body.classList.remove('is-preload'),100);
   setInterval(renderHabits,60000);
