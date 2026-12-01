@@ -95,13 +95,15 @@ input,select,textarea,button{font-family:inherit}
   #header{height:2.75em;line-height:2.75em}
   .logo{padding:0 1em}
   .nav-btn{display:none}
-  #mobile-action-bar{display:flex}
+  #mobile-action-bar{display:none}
+  #fab{display:block}
   #filter-bar{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:.4em}
   #filter-bar::-webkit-scrollbar{display:none}
   .filter-btn{flex-shrink:0}
   #view-toggle-btn{display:none}
-  #footer{padding-bottom:5em}
-  #discord-btn{bottom:5.5em;right:1em}
+  #main{padding-bottom:7em}
+  #footer{padding-bottom:1em}
+  #discord-btn{display:none}
   .field input[type=text],.field input[type=date],.field input[type=time],.field select{font-size:1rem}
   .btn-icon{width:3em;height:3em;line-height:3em}
   .form-actions{flex-direction:column-reverse}
@@ -449,6 +451,83 @@ input,select,textarea,button{font-family:inherit}
 @media(max-width:736px){.mini-row-actions{opacity:.45}.mini-dots{gap:.32em}.mini-dot{width:.52em;height:.52em}}
 
 /* =========================================================
+   SYNC MODAL
+   ========================================================= */
+.sync-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:1.5em;gap:0}
+.sync-tab{
+  appearance:none;background:transparent;border:0;border-bottom:2px solid transparent;
+  color:var(--fg-m);cursor:pointer;font-size:.62em;font-weight:600;letter-spacing:.2em;
+  padding:.7em 1.25em;text-transform:uppercase;transition:all .2s;margin-bottom:-1px;
+}
+.sync-tab.active{border-bottom-color:var(--accent);color:var(--accent)}
+.sync-tab:hover:not(.active){color:var(--fg)}
+.sync-code{
+  font-size:2.4em;font-weight:700;letter-spacing:.45em;text-align:center;
+  color:var(--accent);background:rgba(155,241,255,.06);border:1px solid rgba(155,241,255,.2);
+  padding:.4em .3em .4em .75em;margin:1em 0;font-family:monospace;
+  user-select:all;cursor:default;
+}
+.sync-status{color:var(--fg-m);font-size:.82em;text-align:center;min-height:1.6em;margin-top:.6em;transition:color .3s}
+.sync-status.ok{color:#87c5a4}
+.sync-status.err{color:#ec8d81}
+#sync-code-input{
+  appearance:none;background:rgba(212,212,255,.035);border:solid 1px rgba(212,212,255,.2);
+  color:var(--accent);font-size:1.9em;font-weight:700;letter-spacing:.45em;
+  height:2em;outline:0;padding:0 .3em 0 .75em;text-align:center;text-transform:uppercase;
+  width:100%;margin:1em 0;font-family:monospace;color-scheme:dark;transition:border-color .2s;
+}
+#sync-code-input:focus{border-color:var(--accent)}
+.sync-hint{color:var(--fg-d);font-size:.72em;text-align:center;margin-top:-.25em;margin-bottom:1em}
+
+/* =========================================================
+   FLOATING ACTION BUTTON (mobile)
+   ========================================================= */
+#fab{
+  display:none;position:fixed;
+  bottom:max(1.5em,calc(env(safe-area-inset-bottom,0px) + 1em));
+  right:max(1.5em,calc(env(safe-area-inset-right,0px) + 1em));
+  z-index:6000;
+}
+#fab-backdrop{
+  display:none;position:fixed;inset:0;z-index:5999;
+  background:rgba(0,0,0,.45);backdrop-filter:blur(2px);
+}
+#fab-backdrop.open{display:block}
+#fab-btn{
+  width:3.5em;height:3.5em;border-radius:50%;border:0;cursor:pointer;
+  background:var(--accent);color:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 3px 14px rgba(0,0,0,.45);
+  transition:transform .22s cubic-bezier(.34,1.56,.64,1),background .2s;
+  position:relative;z-index:1;
+}
+#fab-btn:active{transform:scale(.9)!important}
+#fab.open #fab-btn{transform:rotate(45deg)}
+#fab-items{
+  display:flex;flex-direction:column;gap:.65em;
+  position:absolute;bottom:4.2em;right:0;
+  pointer-events:none;
+  opacity:0;transform:translateY(.6em) scale(.97);
+  transition:opacity .18s,transform .2s;
+}
+#fab.open #fab-items{pointer-events:auto;opacity:1;transform:translateY(0) scale(1)}
+.fab-row{display:flex;align-items:center;justify-content:flex-end;gap:.6em}
+.fab-label{
+  background:var(--bg-hd);color:var(--fg);border:1px solid var(--border);
+  font-size:.58em;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+  padding:.38em .75em;white-space:nowrap;
+  box-shadow:0 2px 8px rgba(0,0,0,.3);pointer-events:none;
+}
+.fab-action{
+  width:2.9em;height:2.9em;border-radius:50%;border:0;cursor:pointer;
+  background:var(--bg-hd);border:1px solid var(--border);
+  color:var(--fg);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 10px rgba(0,0,0,.35);transition:background .2s,transform .15s;flex-shrink:0;
+}
+.fab-action:active{background:rgba(155,241,255,.12);transform:scale(.9)}
+.fab-action.primary{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+
+/* =========================================================
    TOAST / SCROLLBAR
    ========================================================= */
 #toast{background:var(--bg-hd);border:solid 1px var(--border);border-left:solid 3px var(--accent);bottom:1.5em;font-size:.75em;letter-spacing:.05em;opacity:0;padding:.9em 1.4em;position:fixed;right:5em;transform:translateY(.75em);transition:opacity .3s,transform .3s;z-index:30000;max-width:22em;line-height:1.5}
@@ -526,6 +605,15 @@ body.is-preload *{animation:none!important;transition:none!important}
         <span>
           Converter
           <span class="menu-desc">Migrate habits to the latest schema</span>
+        </span>
+      </a>
+    </li>
+    <li>
+      <a href="#" onclick="openSyncModal();closeMenu();return false">
+        <span class="menu-icon"><svg viewBox="0 0 16 16" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8.5A5.5 5.5 0 0 1 12.8 5"/><polyline points="10.5,2.5 13,5 10.5,7.5"/><path d="M13.5 7.5A5.5 5.5 0 0 1 3.2 11"/><polyline points="5.5,13.5 3,11 5.5,8.5"/></svg></span>
+        <span>
+          Sync Devices
+          <span class="menu-desc">Share habits P2P — no cloud needed</span>
         </span>
       </a>
     </li>
@@ -777,6 +865,71 @@ body.is-preload *{animation:none!important;transition:none!important}
   </div>
 </div>
 
+<!-- ===== SYNC MODAL ===== -->
+<div class="modal-overlay" id="sync-modal" onclick="overlayClose(event,'sync-modal')">
+  <div class="modal">
+    <button class="close-modal" onclick="closeSync()">✕</button>
+    <h2 class="modal-h">Sync Devices</h2>
+    <div class="sync-tabs">
+      <button class="sync-tab active" id="tab-host" onclick="switchSyncTab('host')">Start Sync</button>
+      <button class="sync-tab" id="tab-join" onclick="switchSyncTab('join')">Join Sync</button>
+    </div>
+    <!-- Host panel -->
+    <div id="sync-host-panel">
+      <p style="color:var(--fg-m);font-size:.85em;margin-bottom:0">On the other device open <strong>Take Root → Menu → Sync Devices</strong>, choose <strong>Join Sync</strong>, and enter this code:</p>
+      <div class="sync-code" id="sync-code-display">······</div>
+      <p id="sync-host-status" class="sync-status">Starting…</p>
+    </div>
+    <!-- Join panel -->
+    <div id="sync-join-panel" hidden>
+      <p style="color:var(--fg-m);font-size:.85em;margin-bottom:0">Enter the 6-character code shown on the other device:</p>
+      <input id="sync-code-input" type="text" placeholder="ABC123" maxlength="6" autocomplete="off" spellcheck="false"
+        oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')"
+        onkeydown="if(event.key==='Enter')joinSync()">
+      <p class="sync-hint">Type the code exactly as shown — letters and numbers only</p>
+      <p id="sync-join-status" class="sync-status"></p>
+      <div class="form-actions" style="margin-top:1em;padding-top:1em;border-top:1px solid var(--border)">
+        <button class="button" onclick="closeSync()">Cancel</button>
+        <button class="button primary" onclick="joinSync()">Connect</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FLOATING ACTION BUTTON ===== -->
+<div id="fab-backdrop" onclick="closeFab()"></div>
+<div id="fab">
+  <div id="fab-items">
+    <div class="fab-row">
+      <span class="fab-label">View</span>
+      <button class="fab-action" id="fab-view-btn" onclick="toggleView();closeFab()" title="Toggle view">
+        <svg id="fab-view-icon" viewBox="0 0 16 12" width="1em" height=".75em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><line x1="1" y1="1" x2="15" y2="1"/><line x1="1" y1="6" x2="15" y2="6"/><line x1="1" y1="11" x2="15" y2="11"/></svg>
+      </button>
+    </div>
+    <div class="fab-row">
+      <span class="fab-label">Export</span>
+      <button class="fab-action" onclick="exportAll();closeFab()" title="Export all habits">
+        <svg viewBox="0 0 14 16" width=".85em" height="1em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="1" x2="7" y2="11"/><polyline points="3,7 7,11 11,7"/><path d="M2 14h10"/></svg>
+      </button>
+    </div>
+    <div class="fab-row">
+      <span class="fab-label">Import</span>
+      <label class="fab-action" for="file-import" onclick="closeFab()" title="Import habits">
+        <svg viewBox="0 0 14 16" width=".85em" height="1em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="11" x2="7" y2="1"/><polyline points="3,5 7,1 11,5"/><path d="M2 14h10"/></svg>
+      </label>
+    </div>
+    <div class="fab-row">
+      <span class="fab-label">Add Habit</span>
+      <button class="fab-action primary" onclick="openAddModal();closeFab()" title="Add habit">
+        <svg viewBox="0 0 14 14" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg>
+      </button>
+    </div>
+  </div>
+  <button id="fab-btn" onclick="toggleFab()" aria-label="Actions">
+    <svg viewBox="0 0 14 14" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg>
+  </button>
+</div>
+
 <!-- ===== TOAST ===== -->
 <div id="toast"></div>
 
@@ -1018,9 +1171,11 @@ function syncViewToggle(){
   const btn=document.getElementById('view-toggle-btn');
   const mob=document.getElementById('mob-view-btn');
   const mobIcon=document.getElementById('mob-view-icon');
+  const fabIcon=document.getElementById('fab-view-icon');
   if(btn){ btn.classList.toggle('active',isMin); btn.textContent=isMin?'Grid':'Minimalist'; }
   if(mob){ mob.classList.toggle('view-active',isMin); }
   if(mobIcon){ mobIcon.innerHTML=isMin?_gridSVG:_listSVG; }
+  if(fabIcon){ fabIcon.outerHTML=(isMin?_gridSVG:_listSVG).replace('<svg','<svg id="fab-view-icon"'); }
 }
 
 function toggleView(){
@@ -1210,6 +1365,7 @@ function markComplete(id){
   if(!habit||doneThisPeriod(habit)||expired(habit)) return;
   if(!habit.completions) habit.completions=[];
   habit.completions.push(new Date().toISOString());
+  habit.modifiedAt=new Date().toISOString();
   save(data); renderHabits();
   const s=streak(habit);
   toast(`✓ "${habit.name}" marked complete!`+(s>1?` ${s}-${habit.cadence} streak!`:''));
@@ -1221,6 +1377,7 @@ function unmarkComplete(id){
   const ec=effectiveCadence(habit);
   const cur=periodKey(ec,new Date());
   habit.completions=(habit.completions||[]).filter(c=>periodKey(ec,new Date(c))!==cur);
+  habit.modifiedAt=new Date().toISOString();
   save(data); renderHabits();
   toast(`"${habit.name}" unchecked for this period.`);
 }
@@ -1314,12 +1471,13 @@ function confirmSaveHabit(){
   if(!_pendingHabit) return;
   const {id,name,cadence,duration,customCadence,color}=_pendingHabit;
   const data=load();
+  const now=new Date().toISOString();
   if(id){
     const idx=data.habits.findIndex(h=>h.id===id);
-    if(idx>=0) data.habits[idx]={...data.habits[idx],name,cadence,duration,customCadence:customCadence||null,color:color||null,_v:SCHEMA_VERSION};
+    if(idx>=0) data.habits[idx]={...data.habits[idx],name,cadence,duration,customCadence:customCadence||null,color:color||null,modifiedAt:now,_v:SCHEMA_VERSION};
     toast(`"${name}" updated.`);
   } else {
-    data.habits.push({id:uid(),name,cadence,duration,customCadence:customCadence||null,color:color||null,completions:[],createdAt:new Date().toISOString(),_v:SCHEMA_VERSION});
+    data.habits.push({id:uid(),name,cadence,duration,customCadence:customCadence||null,color:color||null,completions:[],createdAt:now,modifiedAt:now,_v:SCHEMA_VERSION});
     toast(`"${name}" added!`);
   }
   save(data);
@@ -1609,12 +1767,163 @@ function toast(msg,type='ok'){
 }
 
 /* ============================================================
+   FLOATING ACTION BUTTON
+   ============================================================ */
+let _fabOpen=false;
+function toggleFab(){
+  _fabOpen=!_fabOpen;
+  document.getElementById('fab').classList.toggle('open',_fabOpen);
+  document.getElementById('fab-backdrop').classList.toggle('open',_fabOpen);
+}
+function closeFab(){
+  _fabOpen=false;
+  document.getElementById('fab').classList.remove('open');
+  document.getElementById('fab-backdrop').classList.remove('open');
+}
+
+/* ============================================================
+   P2P SYNC  (PeerJS — lazy-loaded on first use)
+   ============================================================ */
+let _peer=null, _syncConn=null, _syncRole='host';
+const SYNC_HOST='0.peerjs.com', SYNC_PORT=443;
+const SYNC_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no ambiguous chars
+
+function _syncCode(){ return Array.from({length:6},()=>SYNC_CHARS[Math.floor(Math.random()*SYNC_CHARS.length)]).join(''); }
+
+function _loadPeerJS(cb){
+  if(window.Peer){ cb(); return; }
+  const s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+  s.onload=cb;
+  s.onerror=()=>{ _setSyncStatus('Could not load sync library — check your connection.','err'); };
+  document.head.appendChild(s);
+}
+
+function _setSyncStatus(msg,type=''){
+  ['sync-host-status','sync-join-status'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){ el.textContent=msg; el.className='sync-status'+(type?' '+type:''); }
+  });
+}
+
+function openSyncModal(){
+  openModal('sync-modal');
+  switchSyncTab('host');
+}
+
+function switchSyncTab(tab){
+  _syncRole=tab;
+  document.getElementById('sync-host-panel').hidden=tab!=='host';
+  document.getElementById('sync-join-panel').hidden=tab!=='join';
+  document.getElementById('tab-host').classList.toggle('active',tab==='host');
+  document.getElementById('tab-join').classList.toggle('active',tab==='join');
+  stopSync();
+  if(tab==='host') _loadPeerJS(startHostSync);
+}
+
+function startHostSync(){
+  stopSync();
+  const code=_syncCode();
+  document.getElementById('sync-code-display').textContent=code;
+  document.getElementById('sync-host-status').textContent='Waiting for other device…';
+  document.getElementById('sync-host-status').className='sync-status';
+  try{
+    _peer=new Peer('takr-'+code.toLowerCase(),{host:SYNC_HOST,port:SYNC_PORT,secure:true,path:'/'});
+    _peer.on('error',err=>{
+      if(err.type==='unavailable-id') startHostSync(); // regenerate if ID taken
+      else _setSyncStatus('Connection error: '+err.message,'err');
+    });
+    _peer.on('connection',conn=>{
+      _syncConn=conn;
+      document.getElementById('sync-host-status').textContent='Connected — syncing…';
+      conn.on('open',()=>{
+        const d=load();
+        conn.send({type:'habits',data:d.habits||[]});
+      });
+      conn.on('data',msg=>_handleSyncMsg(msg,'sync-host-status'));
+      conn.on('close',()=>{ if(document.getElementById('sync-host-status').className.includes('ok')) return; document.getElementById('sync-host-status').textContent='Connection closed.'; });
+      conn.on('error',()=>_setSyncStatus('Sync error.','err'));
+    });
+  }catch(e){ _setSyncStatus('Failed to start: '+e.message,'err'); }
+}
+
+function joinSync(){
+  const raw=document.getElementById('sync-code-input').value.trim();
+  if(raw.length<6){ document.getElementById('sync-join-status').textContent='Enter the full 6-character code.'; return; }
+  const code=raw.toUpperCase();
+  stopSync();
+  document.getElementById('sync-join-status').textContent='Connecting…';
+  document.getElementById('sync-join-status').className='sync-status';
+  _loadPeerJS(()=>{
+    try{
+      _peer=new Peer({host:SYNC_HOST,port:SYNC_PORT,secure:true,path:'/'});
+      _peer.on('error',err=>{ document.getElementById('sync-join-status').textContent='Could not connect — check the code.'; document.getElementById('sync-join-status').className='sync-status err'; });
+      _peer.on('open',()=>{
+        _syncConn=_peer.connect('takr-'+code.toLowerCase(),{reliable:true});
+        _syncConn.on('open',()=>{
+          document.getElementById('sync-join-status').textContent='Connected — syncing…';
+          const d=load();
+          _syncConn.send({type:'habits',data:d.habits||[]});
+        });
+        _syncConn.on('data',msg=>_handleSyncMsg(msg,'sync-join-status'));
+        _syncConn.on('close',()=>{ if(document.getElementById('sync-join-status').className.includes('ok')) return; document.getElementById('sync-join-status').textContent='Connection closed.'; });
+        _syncConn.on('error',()=>{ document.getElementById('sync-join-status').textContent='Sync error.'; document.getElementById('sync-join-status').className='sync-status err'; });
+      });
+    }catch(e){ document.getElementById('sync-join-status').textContent='Failed: '+e.message; document.getElementById('sync-join-status').className='sync-status err'; }
+  });
+}
+
+function _handleSyncMsg(msg,statusId){
+  if(!msg||msg.type!=='habits') return;
+  const remote=Array.isArray(msg.data)?msg.data:[];
+  const d=load();
+  const local=d.habits||[];
+  d.habits=mergeHabits(local,remote);
+  save(d); renderHabits();
+  const added=d.habits.filter(h=>!local.some(l=>l.id===h.id)).length;
+  const el=document.getElementById(statusId);
+  if(el){ el.textContent=`✓ Synced — ${d.habits.length} habit${d.habits.length!==1?'s':''}, ${added} new`; el.className='sync-status ok'; }
+  toast(`Sync complete — ${d.habits.length} habits merged.`);
+}
+
+function mergeHabits(local,remote){
+  const byId=new Map();
+  for(const h of local) byId.set(h.id,{...h,completions:[...(h.completions||[])]});
+  for(const rh of remote){
+    if(byId.has(rh.id)){
+      const lh=byId.get(rh.id);
+      const compSet=new Set([...(lh.completions||[]),...(rh.completions||[])]);
+      const lMod=lh.modifiedAt||lh.createdAt||'';
+      const rMod=rh.modifiedAt||rh.createdAt||'';
+      byId.set(rh.id,{...(lMod>=rMod?lh:rh),completions:[...compSet]});
+    } else {
+      byId.set(rh.id,{...rh,completions:[...(rh.completions||[])]});
+    }
+  }
+  const localIds=new Set(local.map(h=>h.id));
+  const result=[];
+  for(const h of local){ if(byId.has(h.id)) result.push(byId.get(h.id)); }
+  for(const [id,h] of byId){ if(!localIds.has(id)) result.push(h); }
+  return result;
+}
+
+function stopSync(){
+  if(_syncConn){ try{_syncConn.close();}catch(e){} _syncConn=null; }
+  if(_peer){ try{_peer.destroy();}catch(e){} _peer=null; }
+}
+
+function closeSync(){
+  stopSync();
+  closeModal('sync-modal');
+}
+
+/* ============================================================
    KEYBOARD + INIT
    ============================================================ */
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
     ['habit-modal','habit-confirm-modal','import-preview-modal','confirm-modal','dashboard-modal','faq-modal','converter-modal'].forEach(closeModal);
-    closeMenu();
+    closeSync(); closeFab(); closeMenu();
   }
 });
 
