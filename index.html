@@ -83,6 +83,11 @@ input,select,textarea,button{font-family:inherit}
 .nav-btn:hover{border-color:var(--accent);color:var(--accent)}
 .nav-btn.primary{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .nav-btn.primary:hover{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+#auth-pill{display:inline-flex;align-items:center;gap:.5em;flex-shrink:0}
+.auth-name{font-size:.62em;font-weight:600;letter-spacing:.1em;color:var(--fg-m);max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+a.auth-in,a.auth-out{text-decoration:none}
+a.auth-in{background:rgba(155,241,255,.1);border-color:var(--accent);color:var(--accent)}
+a.auth-in:hover{background:rgba(155,241,255,.2)}
 #menu-toggle{
   appearance:none;background:transparent;border:0;color:var(--fg-m);cursor:pointer;
   display:flex;align-items:center;gap:.5em;font-size:.7em;font-weight:600;
@@ -550,6 +555,7 @@ body.is-preload *{animation:none!important;transition:none!important}
     <button class="nav-btn primary" onclick="openAddModal()">+ Add Habit</button>
     <label for="file-import" class="nav-btn" style="cursor:pointer">Import Habits</label>
     <button class="nav-btn" onclick="exportAll()">Export All Habits</button>
+    <span id="auth-pill" hidden></span>
     <button id="menu-toggle" onclick="toggleMenu()">Menu <span class="hamburger"><span></span><span></span><span></span></span></button>
   </nav>
 </header>
@@ -626,6 +632,7 @@ body.is-preload *{animation:none!important;transition:none!important}
         </span>
       </a>
     </li>
+    <li id="menu-auth-item"></li>
   </ul>
 </nav>
 
@@ -946,9 +953,51 @@ body.is-preload *{animation:none!important;transition:none!important}
 /* ============================================================
    STORAGE
    ============================================================ */
-const STORE = 'habitTrackerV1';
-function load(){ try{ return JSON.parse(localStorage.getItem(STORE))||{habits:[]} }catch(e){ return {habits:[]} } }
-function save(d){ try{ localStorage.setItem(STORE,JSON.stringify(d)) }catch(e){ toast('Storage full.','err') } }
+const STORE_BASE = 'habitTrackerV1';
+let _authUser = null;
+function storeKey(){ return _authUser ? STORE_BASE+'_'+_authUser.userId : STORE_BASE; }
+function load(){ try{ return JSON.parse(localStorage.getItem(storeKey()))||{habits:[]} }catch(e){ return {habits:[]} } }
+function save(d){ try{ localStorage.setItem(storeKey(),JSON.stringify(d)) }catch(e){ toast('Storage full.','err') } }
+
+async function initAuth(){
+  try{
+    const res = await fetch('/.auth/me');
+    const json = await res.json();
+    const principal = json.clientPrincipal;
+    if(principal && principal.userId){
+      _authUser = principal;
+      // On first sign-in, migrate anonymous habits if account has none
+      const anonRaw = localStorage.getItem(STORE_BASE);
+      const acctRaw = localStorage.getItem(storeKey());
+      if(anonRaw && !acctRaw){
+        localStorage.setItem(storeKey(), anonRaw);
+      }
+    }
+  }catch(e){ /* not on Azure or not signed in */ }
+  _renderAuthUI();
+}
+
+function _renderAuthUI(){
+  const pill = document.getElementById('auth-pill');
+  const menuAuthItem = document.getElementById('menu-auth-item');
+  if(_authUser){
+    const name = _authUser.userDetails || _authUser.userId;
+    if(pill){ pill.innerHTML=`<span class="auth-name">${_esc(name)}</span><a class="nav-btn auth-out" href="/.auth/logout">Sign out</a>`; pill.hidden=false; }
+    if(menuAuthItem){ menuAuthItem.innerHTML=`
+      <a href="/.auth/logout">
+        <span class="menu-icon"><svg viewBox="0 0 16 16" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/><polyline points="11,11 14,8 11,5"/><line x1="14" y1="8" x2="6" y2="8"/></svg></span>
+        <span>${_esc(name)}<span class="menu-desc">Sign out of GitHub</span></span>
+      </a>`; }
+  } else {
+    if(pill){ pill.innerHTML=`<a class="nav-btn auth-in" href="/.auth/login/github?post_login_redirect_uri=${encodeURIComponent(location.pathname)}">Sign in</a>`; pill.hidden=false; }
+    if(menuAuthItem){ menuAuthItem.innerHTML=`
+      <a href="/.auth/login/github?post_login_redirect_uri=${encodeURIComponent(location.pathname)}">
+        <span class="menu-icon"><svg viewBox="0 0 16 16" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span>
+        <span>Sign in with GitHub<span class="menu-desc">Sync habits to your account</span></span>
+      </a>`; }
+  }
+}
+function _esc(s){ return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function uid(){ return 'h_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6) }
 
 /* ============================================================
@@ -1950,7 +1999,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('DOMContentLoaded',()=>{
   syncViewToggle();
   updateFabVisibility();
-  renderHabits();
+  initAuth().then(()=>renderHabits());
   setTimeout(()=>document.body.classList.remove('is-preload'),100);
   setInterval(renderHabits,60000);
 });
