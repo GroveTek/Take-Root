@@ -96,7 +96,6 @@ input,select,textarea,button{font-family:inherit}
   .logo{padding:0 1em}
   .nav-btn{display:none}
   #mobile-action-bar{display:none}
-  #fab{display:block}
   #filter-bar{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:.4em}
   #filter-bar::-webkit-scrollbar{display:none}
   .filter-btn{flex-shrink:0}
@@ -484,10 +483,11 @@ input,select,textarea,button{font-family:inherit}
    ========================================================= */
 #fab{
   display:none;position:fixed;
-  bottom:max(1.5em,calc(env(safe-area-inset-bottom,0px) + 1em));
-  right:max(1.5em,calc(env(safe-area-inset-right,0px) + 1em));
+  bottom:calc(env(safe-area-inset-bottom,0px) + 1.25em);
+  right:calc(env(safe-area-inset-right,0px) + 1.25em);
   z-index:6000;
 }
+@media(max-width:900px){#fab{display:block}}
 #fab-backdrop{
   display:none;position:fixed;inset:0;z-index:5999;
   background:rgba(0,0,0,.45);backdrop-filter:blur(2px);
@@ -1770,6 +1770,16 @@ function toast(msg,type='ok'){
    FLOATING ACTION BUTTON
    ============================================================ */
 let _fabOpen=false;
+
+function updateFabVisibility(){
+  const fab=document.getElementById('fab');
+  if(!fab) return;
+  const navBtn=document.querySelector('.nav-btn');
+  const mobileLayout=!navBtn||window.getComputedStyle(navBtn).display==='none'||window.innerWidth<=900;
+  fab.style.display=mobileLayout?'block':'none';
+  if(!mobileLayout) closeFab();
+}
+
 function toggleFab(){
   _fabOpen=!_fabOpen;
   document.getElementById('fab').classList.toggle('open',_fabOpen);
@@ -1929,10 +1939,12 @@ document.addEventListener('keydown',e=>{
 
 document.addEventListener('DOMContentLoaded',()=>{
   syncViewToggle();
+  updateFabVisibility();
   renderHabits();
   setTimeout(()=>document.body.classList.remove('is-preload'),100);
   setInterval(renderHabits,60000);
 });
+window.addEventListener('resize',updateFabVisibility);
 
 /* ============================================================
    FILE DROP FROM OS
