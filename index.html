@@ -543,6 +543,36 @@ a.auth-in:hover{background:rgba(155,241,255,.2)}
 ::-webkit-scrollbar-thumb{background:rgba(155,241,255,.18);border-radius:3px}
 ::-webkit-scrollbar-thumb:hover{background:rgba(155,241,255,.35)}
 body.is-preload *{animation:none!important;transition:none!important}
+
+/* =========================================================
+   DATE NAV
+   ========================================================= */
+#date-nav{flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:.7em;padding:.3em 0 .5em;border-bottom:1px solid var(--border);margin-bottom:.4em}
+.date-nav-btn{appearance:none;background:transparent;border:1px solid rgba(255,255,255,.18);color:var(--fg-m);cursor:pointer;font-size:.7em;font-weight:600;letter-spacing:.1em;padding:.35em .9em;transition:all .2s;line-height:1.5}
+.date-nav-btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.date-nav-btn:disabled{opacity:.22;cursor:default}
+#date-nav-label{font-size:.72em;font-weight:600;letter-spacing:.12em;text-transform:uppercase;min-width:9em;text-align:center;color:var(--fg)}
+#date-nav-label.past{color:var(--accent)}
+
+/* =========================================================
+   HABIT DETAIL / CALENDAR
+   ========================================================= */
+.habit-cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6em}
+.habit-cal-month{font-size:.82em;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:.4em 0 1em}
+.cal-dn{text-align:center;font-size:.5em;font-weight:600;letter-spacing:.08em;color:var(--fg-d);text-transform:uppercase;padding:.35em 0}
+.cal-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:.65em;font-weight:400;border-radius:50%;position:relative}
+.cal-cell.other-month{opacity:.18}
+.cal-cell.today-mark{box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.cal-cell.completed{background:rgba(155,241,255,.2);color:var(--accent);font-weight:600}
+.cal-cell.full-clear{background:rgba(135,197,164,.3);color:#87c5a4;font-weight:700}
+.cal-legend{display:flex;gap:1.1em;flex-wrap:wrap;font-size:.62em;color:var(--fg-m);margin-top:.5em;align-items:center}
+.cal-legend-swatch{width:.8em;height:.8em;border-radius:50%;display:inline-block;flex-shrink:0}
+.cal-section-head{font-size:.7em;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--fg-m);margin:1.25em 0 .5em;border-top:1px solid var(--border);padding-top:1em}
+.detail-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.7em;margin-bottom:1.25em}
+.detail-stat{background:rgba(0,0,0,.2);border:1px solid var(--border);padding:.85em .6em;text-align:center}
+.detail-stat-num{color:var(--accent);font-size:1.6em;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.detail-stat-lbl{color:var(--fg-m);font-size:.55em;font-weight:600;letter-spacing:.15em;text-transform:uppercase;margin-top:.3em}
 </style>
 </head>
 <body class="is-preload">
@@ -631,13 +661,18 @@ body.is-preload *{animation:none!important;transition:none!important}
         </span>
       </a>
     </li>
-    <li id="menu-auth-item"></li>
   </ul>
 </nav>
 
 <!-- ===== MAIN ===== -->
 <div id="main">
   <div id="filter-bar">
+    <div id="date-nav">
+      <button class="date-nav-btn" id="date-nav-prev" onclick="navDate(-1)">←</button>
+      <span id="date-nav-label">Today</span>
+      <button class="date-nav-btn" id="date-nav-next" onclick="navDate(1)" disabled>→</button>
+      <button class="date-nav-btn" id="date-nav-today" onclick="navToday()" hidden>Today</button>
+    </div>
     <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
     <button class="filter-btn" onclick="setFilter('pending',this)">Pending</button>
     <button class="filter-btn" onclick="setFilter('completed',this)">Completed</button>
@@ -945,6 +980,35 @@ body.is-preload *{animation:none!important;transition:none!important}
   </button>
 </div>
 
+<!-- ===== HABIT DETAIL MODAL ===== -->
+<div class="modal-overlay" id="habit-detail-modal" onclick="overlayClose(event,'habit-detail-modal')">
+  <div class="modal wide">
+    <button class="close-modal" onclick="closeModal('habit-detail-modal')">✕</button>
+    <h2 class="modal-h" id="detail-title">Habit Detail</h2>
+    <div class="detail-stats" id="detail-stats"></div>
+    <div class="habit-cal-nav">
+      <button class="date-nav-btn" onclick="shiftDetailMonth(-1)">← Prev</button>
+      <span class="habit-cal-month" id="detail-cal-month"></span>
+      <button class="date-nav-btn" id="detail-cal-next" onclick="shiftDetailMonth(1)">Next →</button>
+    </div>
+    <div id="detail-cal"></div>
+    <div class="cal-legend">
+      <span><span class="cal-legend-swatch" style="background:rgba(155,241,255,.3)"></span>Completed</span>
+      <span><span class="cal-legend-swatch" style="background:rgba(135,197,164,.35)"></span>Full Clear Day</span>
+    </div>
+    <div class="cal-section-head">Full Clear Days — All Habits Done</div>
+    <div class="habit-cal-nav">
+      <button class="date-nav-btn" onclick="shiftFCMonth(-1)">← Prev</button>
+      <span class="habit-cal-month" id="fc-cal-month"></span>
+      <button class="date-nav-btn" id="fc-cal-next" onclick="shiftFCMonth(1)">Next →</button>
+    </div>
+    <div id="fc-cal"></div>
+    <div class="cal-legend">
+      <span><span class="cal-legend-swatch" style="background:rgba(135,197,164,.35)"></span>All habits completed this period</span>
+    </div>
+  </div>
+</div>
+
 <!-- ===== TOAST ===== -->
 <div id="toast"></div>
 
@@ -956,7 +1020,33 @@ const STORE_BASE = 'habitTrackerV1';
 let _authUser = null;
 function storeKey(){ return _authUser ? STORE_BASE+'_'+_authUser.userId : STORE_BASE; }
 function load(){ try{ return JSON.parse(localStorage.getItem(storeKey()))||{habits:[]} }catch(e){ return {habits:[]} } }
-function save(d){ try{ localStorage.setItem(storeKey(),JSON.stringify(d)) }catch(e){ toast('Storage full.','err') } }
+function save(d){ try{ localStorage.setItem(storeKey(),JSON.stringify(d)) }catch(e){ toast('Storage full.','err') } _pushToCloud(d); }
+
+/* ============================================================
+   CLOUD SYNC (Neon via /api/habits — only when signed in)
+   ============================================================ */
+function _pushToCloud(d){
+  if(!_authUser) return;
+  fetch('/api/habits',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({habits:d.habits||[]})
+  }).catch(()=>{});
+}
+
+async function syncFromCloud(){
+  if(!_authUser) return;
+  try{
+    const res=await fetch('/api/habits');
+    if(!res.ok) return;
+    const {habits:cloud}=await res.json();
+    if(!Array.isArray(cloud)) return;
+    const local=load();
+    const merged=mergeHabits(local.habits||[],cloud);
+    const data={habits:merged};
+    try{ localStorage.setItem(storeKey(),JSON.stringify(data)); }catch(e){}
+  }catch(e){}
+}
 
 async function initAuth(){
   try{
@@ -973,7 +1063,7 @@ async function initAuth(){
       }
     }
   }catch(e){ /* not on Azure or not signed in */ }
-  _renderAuthUI();
+  // _renderAuthUI(); // Auth UI disabled — toggle back on when needed
 }
 
 function _renderAuthUI(){
@@ -985,19 +1075,59 @@ function _renderAuthUI(){
     if(menuAuthItem){ menuAuthItem.innerHTML=`
       <a href="/.auth/logout">
         <span class="menu-icon"><svg viewBox="0 0 16 16" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/><polyline points="11,11 14,8 11,5"/><line x1="14" y1="8" x2="6" y2="8"/></svg></span>
-        <span>${_esc(name)}<span class="menu-desc">Sign out of GitHub</span></span>
+        <span>${_esc(name)}<span class="menu-desc">Sign out of Microsoft</span></span>
       </a>`; }
   } else {
     if(pill){ pill.innerHTML=`<a class="nav-btn auth-in" href="/.auth/login/github?post_login_redirect_uri=${encodeURIComponent(location.pathname)}">Sign in</a>`; pill.hidden=false; }
     if(menuAuthItem){ menuAuthItem.innerHTML=`
-      <a href="/.auth/login/github?post_login_redirect_uri=${encodeURIComponent(location.pathname)}">
-        <span class="menu-icon"><svg viewBox="0 0 16 16" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span>
-        <span>Sign in with GitHub<span class="menu-desc">Sync habits to your account</span></span>
+      <a href="/.auth/login/aad?post_login_redirect_uri=${encodeURIComponent(location.pathname)}">
+        <span class="menu-icon"><svg viewBox="0 0 23 23" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M0 0h11v11H0z" fill="#f25022"/><path d="M12 0h11v11H12z" fill="#7fba00"/><path d="M0 12h11v11H0z" fill="#00a4ef"/><path d="M12 12h11v11H12z" fill="#ffb900"/></svg></span>
+        <span>Sign in with Microsoft<span class="menu-desc">Sync habits to your account</span></span>
       </a>`; }
   }
 }
 function _esc(s){ return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function uid(){ return 'h_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6) }
+
+/* ============================================================
+   DATE NAVIGATION
+   ============================================================ */
+let _viewDate=(()=>{ const d=new Date(); d.setHours(0,0,0,0); return d; })();
+
+function _isViewingToday(){
+  const now=new Date(); now.setHours(0,0,0,0);
+  return _viewDate.getTime()===now.getTime();
+}
+
+function navDate(dir){
+  const now=new Date(); now.setHours(0,0,0,0);
+  const next=new Date(_viewDate);
+  next.setDate(next.getDate()+dir);
+  if(dir>0&&next>now) return;
+  _viewDate=next;
+  updateDateNav();
+  renderHabits();
+}
+
+function navToday(){
+  const now=new Date(); now.setHours(0,0,0,0);
+  _viewDate=now;
+  updateDateNav();
+  renderHabits();
+}
+
+function updateDateNav(){
+  const lbl=document.getElementById('date-nav-label');
+  const nextBtn=document.getElementById('date-nav-next');
+  const todayBtn=document.getElementById('date-nav-today');
+  const isToday=_isViewingToday();
+  if(lbl){
+    lbl.textContent=isToday?'Today':_viewDate.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+    lbl.className=isToday?'':'past';
+  }
+  if(nextBtn) nextBtn.disabled=isToday;
+  if(todayBtn) todayBtn.hidden=isToday;
+}
 
 /* ============================================================
    CADENCE COLORS
@@ -1010,11 +1140,12 @@ const CADENCE_COLORS = {
 /* ============================================================
    SCHEMA VERSIONING
    ============================================================ */
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 
 const VERSION_CHANGELOG = {
   1: ['Base fields: name, cadence, duration, completions, createdAt'],
-  2: ['Custom cadence support (customCadence field)']
+  2: ['Custom cadence support (customCadence field)'],
+  3: ['Color field (card color) is now an official schema field']
 };
 
 // Each entry upgrades a habit from (_v === index) to (index + 1)
@@ -1035,6 +1166,12 @@ const MIGRATIONS = [
     ...h,
     customCadence: h.customCadence !== undefined ? h.customCadence : null,
     _v: 2
+  }),
+  // v2 → v3: formalize color field
+  h => ({
+    ...h,
+    color: h.color !== undefined ? h.color : null,
+    _v: 3
   })
 ];
 
@@ -1183,10 +1320,11 @@ function streak(habit){
   }
   return n;
 }
-function doneThisPeriod(habit){
+function doneThisPeriod(habit,refDate){
   if(!habit.completions||!habit.completions.length) return false;
   const ec=effectiveCadence(habit);
-  const cur=periodKey(ec,new Date());
+  const ref=refDate instanceof Date?refDate:_viewDate;
+  const cur=periodKey(ec,ref);
   return habit.completions.some(c=>periodKey(ec,new Date(c))===cur);
 }
 function expired(habit){
@@ -1256,7 +1394,7 @@ function setFilter(f,el){
 function renderHabits(){
   const data=load(); const all=data.habits||[]; let filtered=all;
   if(activeFilter==='pending')    filtered=all.filter(h=>!doneThisPeriod(h)&&!expired(h));
-  else if(activeFilter==='completed') filtered=all.filter(doneThisPeriod);
+  else if(activeFilter==='completed') filtered=all.filter(h=>doneThisPeriod(h));
   else if(['hourly','daily','weekly','bi-weekly','monthly','custom'].includes(activeFilter))
     filtered=all.filter(h=>h.cadence===activeFilter);
   const grid=document.getElementById('habits-section');
@@ -1284,11 +1422,16 @@ function renderCard(h){
   const streakEl=s>0
     ?`<div class="streak-badge"><span style="color:var(--accent)">${flameSVG}</span><span class="streak-num">${s}</span><span class="streak-lbl">streak</span></div>`
     :`<div class="streak-badge" style="opacity:.3"><span class="streak-lbl">—</span></div>`;
+  const isToday=_isViewingToday();
   const completeBtn=exp
     ?`<button class="btn-complete" disabled style="opacity:.4">Expired</button>`
     :done
-      ?`<button class="btn-complete done" onclick="unmarkComplete('${esc(h.id)}')" title="Click to undo">✓ ${dl}</button>`
-      :`<button class="btn-complete" onclick="markComplete('${esc(h.id)}')">✓ Mark Complete</button>`;
+      ?(isToday
+        ?`<button class="btn-complete done" onclick="unmarkComplete('${esc(h.id)}')" title="Click to undo">✓ ${dl}</button>`
+        :`<button class="btn-complete done" disabled style="cursor:default">✓ ${dl}</button>`)
+      :(isToday
+        ?`<button class="btn-complete" onclick="markComplete('${esc(h.id)}')">✓ Mark Complete</button>`
+        :`<button class="btn-complete" disabled style="opacity:.45">${esc(dl)}</button>`);
   return `
 <article class="${cls}" data-cadence="${esc(h.cadence)}" data-id="${esc(h.id)}" draggable="true"${colorStyle}
   ondragstart="dragStart(event,'${esc(h.id)}')"
@@ -1308,6 +1451,7 @@ function renderCard(h){
       <div class="tile-actions">
         ${completeBtn}
         <button class="btn-icon exp" title="Export habit" onclick="exportHabit('${esc(h.id)}')">↓</button>
+        <button class="btn-icon" title="Habit details" onclick="openHabitDetail('${esc(h.id)}')">⋯</button>
         <button class="btn-icon" title="Edit" onclick="openEditModal('${esc(h.id)}')"><svg viewBox="0 0 14 14" width=".9em" height=".9em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2 L12 4 L5 11 L2 12 L3 9 Z"/><line x1="8.5" y1="3.5" x2="10.5" y2="5.5"/></svg></button>
         <button class="btn-icon del" title="Delete" onclick="confirmDelete('${esc(h.id)}','${esc(h.name)}')"><svg viewBox="0 0 14 16" width=".9em" height="1em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1 4h12M5 4V2.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5V4M2.5 4l.8 10a1 1 0 0 0 1 .9h5.4a1 1 0 0 0 1-.9L11.5 4"/><line x1="5.5" y1="7.5" x2="5.5" y2="11.5"/><line x1="8.5" y1="7.5" x2="8.5" y2="11.5"/></svg></button>
       </div>
@@ -1332,9 +1476,9 @@ function renderMiniRow(h){
   const cadSub=h.cadence==='custom'&&h.customCadence
     ?customLabel(h.customCadence)
     :h.cadence.charAt(0).toUpperCase()+h.cadence.slice(1);
-  let dates=[],check=new Date();
+  let dates=[],check=new Date(_viewDate);
   for(let i=0;i<n;i++){ dates.unshift(new Date(check)); check=prevPeriod(ec,check); }
-  const curKey=periodKey(ec,new Date());
+  const curKey=periodKey(ec,_viewDate);
   const dots=dates.map(d=>{
     const k=periodKey(ec,d);
     const filled=keys.has(k);
@@ -1355,6 +1499,7 @@ function renderMiniRow(h){
     </div>
     <div class="mini-dots">${dots}</div>
     <div class="mini-row-actions">
+      <button class="btn-icon" title="Habit details" onclick="openHabitDetail('${esc(h.id)}')">⋯</button>
       <button class="btn-icon" title="Edit" onclick="openEditModal('${esc(h.id)}')">${penSVG}</button>
       <button class="btn-icon del" title="Delete" onclick="confirmDelete('${esc(h.id)}','${esc(h.name)}')">${trashSVG}</button>
     </div>
@@ -1418,8 +1563,9 @@ function dragEnd(e){
    MARK COMPLETE
    ============================================================ */
 function markComplete(id){
+  if(!_isViewingToday()) return;
   const data=load(), habit=data.habits.find(h=>h.id===id);
-  if(!habit||doneThisPeriod(habit)||expired(habit)) return;
+  if(!habit||doneThisPeriod(habit,new Date())||expired(habit)) return;
   if(!habit.completions) habit.completions=[];
   habit.completions.push(new Date().toISOString());
   habit.modifiedAt=new Date().toISOString();
@@ -1429,6 +1575,7 @@ function markComplete(id){
 }
 
 function unmarkComplete(id){
+  if(!_isViewingToday()) return;
   const data=load(), habit=data.habits.find(h=>h.id===id);
   if(!habit) return;
   const ec=effectiveCadence(habit);
@@ -1671,7 +1818,7 @@ function confirmImport(){
 function openDashboard(){
   const data=load(), habits=data.habits||[];
   const active=habits.filter(h=>!expired(h)).length;
-  const done=habits.filter(doneThisPeriod).length;
+  const done=habits.filter(h=>doneThisPeriod(h,new Date())).length;
   const topStreak=habits.reduce((m,h)=>Math.max(m,streak(h)),0);
   const rate=active>0?Math.round(done/active*100)+'%':'—';
   const totalCompletions=habits.reduce((s,h)=>s+(h.completions?h.completions.length:0),0);
@@ -1793,6 +1940,123 @@ function runConverter(){
   save(data); renderHabits();
   toast(`Migrated ${count} habit${count!==1?'s':''} to schema v${SCHEMA_VERSION}.`);
   openConverter();
+}
+
+/* ============================================================
+   HABIT DETAIL / CALENDAR
+   ============================================================ */
+let _detailHabitId=null, _detailCalYear, _detailCalMonth, _fcCalYear, _fcCalMonth;
+
+function openHabitDetail(id){
+  const data=load(), habit=data.habits.find(h=>h.id===id);
+  if(!habit) return;
+  _detailHabitId=id;
+  const now=new Date();
+  _detailCalYear=now.getFullYear(); _detailCalMonth=now.getMonth();
+  _fcCalYear=now.getFullYear(); _fcCalMonth=now.getMonth();
+  const col=habit.color||CADENCE_COLORS[habit.cadence]||'var(--accent)';
+  const s=streak(habit);
+  const total=(habit.completions||[]).length;
+  document.getElementById('detail-title').textContent=habit.name;
+  document.getElementById('detail-stats').innerHTML=`
+    <div class="detail-stat"><div class="detail-stat-num" style="color:${col}">${s}</div><div class="detail-stat-lbl">Streak</div></div>
+    <div class="detail-stat"><div class="detail-stat-num">${total}</div><div class="detail-stat-lbl">Total Completions</div></div>
+    <div class="detail-stat"><div class="detail-stat-num" style="font-size:.9em;letter-spacing:.05em">${esc(habit.cadence)}</div><div class="detail-stat-lbl">Cadence</div></div>
+  `;
+  _renderDetailCal();
+  _renderFCCal();
+  openModal('habit-detail-modal');
+}
+
+function shiftDetailMonth(dir){
+  _detailCalMonth+=dir;
+  if(_detailCalMonth>11){_detailCalMonth=0;_detailCalYear++;}
+  if(_detailCalMonth<0){_detailCalMonth=11;_detailCalYear--;}
+  _renderDetailCal();
+}
+
+function shiftFCMonth(dir){
+  _fcCalMonth+=dir;
+  if(_fcCalMonth>11){_fcCalMonth=0;_fcCalYear++;}
+  if(_fcCalMonth<0){_fcCalMonth=11;_fcCalYear--;}
+  _renderFCCal();
+}
+
+function _renderDetailCal(){
+  const data=load(), habit=data.habits.find(h=>h.id===_detailHabitId);
+  if(!habit) return;
+  const now=new Date();
+  const isCurrentMonth=_detailCalYear===now.getFullYear()&&_detailCalMonth===now.getMonth();
+  // Mark days where a completion timestamp falls in this calendar month
+  const completedDays=new Set();
+  (habit.completions||[]).forEach(c=>{
+    const d=new Date(c);
+    if(d.getFullYear()===_detailCalYear&&d.getMonth()===_detailCalMonth)
+      completedDays.add(d.getDate());
+  });
+  const fcDays=_getFullClearDays(data.habits||[],_detailCalYear,_detailCalMonth);
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('detail-cal-month').textContent=months[_detailCalMonth]+' '+_detailCalYear;
+  const nextBtn=document.getElementById('detail-cal-next');
+  if(nextBtn) nextBtn.disabled=isCurrentMonth;
+  document.getElementById('detail-cal').innerHTML=_buildCalHtml(_detailCalYear,_detailCalMonth,completedDays,fcDays,now);
+}
+
+function _renderFCCal(){
+  const data=load();
+  const now=new Date();
+  const isCurrentMonth=_fcCalYear===now.getFullYear()&&_fcCalMonth===now.getMonth();
+  const fcDays=_getFullClearDays(data.habits||[],_fcCalYear,_fcCalMonth);
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('fc-cal-month').textContent=months[_fcCalMonth]+' '+_fcCalYear;
+  const nextBtn=document.getElementById('fc-cal-next');
+  if(nextBtn) nextBtn.disabled=isCurrentMonth;
+  document.getElementById('fc-cal').innerHTML=_buildCalHtml(_fcCalYear,_fcCalMonth,new Set(),fcDays,now);
+}
+
+function _getFullClearDays(habits,year,month){
+  const fullClear=new Set();
+  const daysInMonth=new Date(year,month+1,0).getDate();
+  const now=new Date(); now.setHours(23,59,59,999);
+  for(let d=1;d<=daysInMonth;d++){
+    const dayDate=new Date(year,month,d,12,0,0);
+    if(dayDate>now) continue;
+    const active=habits.filter(h=>{
+      if(!h.createdAt) return false;
+      if(dayDate<new Date(h.createdAt)) return false;
+      if(h.duration&&h.duration!=='indefinite'&&dayDate>new Date(h.duration+'T23:59:59')) return false;
+      return true;
+    });
+    if(!active.length) continue;
+    const allDone=active.every(h=>{
+      const ec=effectiveCadence(h);
+      const dayKey=periodKey(ec,dayDate);
+      return (h.completions||[]).some(c=>periodKey(ec,new Date(c))===dayKey);
+    });
+    if(allDone) fullClear.add(d);
+  }
+  return fullClear;
+}
+
+function _buildCalHtml(year,month,completedDays,fcDays,now){
+  const monthStart=new Date(year,month,1);
+  const daysInMonth=new Date(year,month+1,0).getDate();
+  const startDow=monthStart.getDay();
+  const todayD=(now.getFullYear()===year&&now.getMonth()===month)?now.getDate():0;
+  let html='<div class="cal-grid">';
+  ['Su','Mo','Tu','We','Th','Fr','Sa'].forEach(dn=>{ html+=`<div class="cal-dn">${dn}</div>`; });
+  for(let i=0;i<startDow;i++) html+='<div class="cal-cell other-month"></div>';
+  for(let d=1;d<=daysInMonth;d++){
+    let cls='cal-cell';
+    if(fcDays.has(d)) cls+=' full-clear';
+    else if(completedDays.has(d)) cls+=' completed';
+    if(d===todayD) cls+=' today-mark';
+    html+=`<div class="${cls}">${d}</div>`;
+  }
+  const trailing=(7-(startDow+daysInMonth)%7)%7;
+  for(let i=0;i<trailing;i++) html+='<div class="cal-cell other-month"></div>';
+  html+='</div>';
+  return html;
 }
 
 /* ============================================================
@@ -1990,7 +2254,7 @@ function closeSync(){
    ============================================================ */
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
-    ['habit-modal','habit-confirm-modal','import-preview-modal','confirm-modal','dashboard-modal','faq-modal','converter-modal'].forEach(closeModal);
+    ['habit-modal','habit-confirm-modal','import-preview-modal','confirm-modal','dashboard-modal','faq-modal','converter-modal','habit-detail-modal'].forEach(closeModal);
     closeSync(); closeFab(); closeMenu();
   }
 });
@@ -1998,9 +2262,16 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('DOMContentLoaded',()=>{
   syncViewToggle();
   updateFabVisibility();
-  initAuth().then(()=>renderHabits());
+  updateDateNav();
+  renderHabits(); // show local data instantly
+  initAuth().then(async ()=>{
+    if(_authUser){
+      await syncFromCloud(); // merge cloud data
+      renderHabits();        // re-render with merged result
+    }
+  });
   setTimeout(()=>document.body.classList.remove('is-preload'),100);
-  setInterval(renderHabits,60000);
+  setInterval(async ()=>{ if(_authUser){ await syncFromCloud(); } renderHabits(); },60000);
 });
 window.addEventListener('resize',updateFabVisibility);
 
