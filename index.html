@@ -97,6 +97,7 @@ a.auth-in:hover{background:rgba(155,241,255,.2)}
 .hamburger{display:flex;flex-direction:column;gap:5px;width:22px}
 .hamburger span{display:block;width:100%;height:2px;background:currentColor;transition:background .2s}
 @media(max-width:736px){
+  :root{--header-h:2.75em}
   #header{height:2.75em;line-height:2.75em}
   .logo{padding:0 1em}
   .nav-btn{display:none}
@@ -1322,9 +1323,8 @@ function streak(habit){
   if(!habit.completions||!habit.completions.length) return 0;
   const ec=effectiveCadence(habit);
   const keys=new Set(habit.completions.map(c=>periodKey(ec,new Date(c))));
-  const cur=periodKey(ec,new Date());
-  let n=0, check=new Date();
-  if(!keys.has(cur)) check=prevPeriod(ec,check);
+  let n=0, check=new Date(_viewDate);
+  if(!keys.has(periodKey(ec,check))) check=prevPeriod(ec,check);
   while(true){
     const k=periodKey(ec,check);
     if(!keys.has(k)) break;
@@ -1439,8 +1439,8 @@ function renderCard(h){
   const completeBtn=exp
     ?`<button class="btn-complete" disabled style="opacity:.4">Expired</button>`
     :done
-      ?`<button class="btn-complete done" onclick="unmarkComplete('${esc(h.id)}')" title="Click to undo">✓ ${dl}${!isToday?' (retroactive)':''}</button>`
-      :`<button class="btn-complete${!isToday?' retroactive':''}" onclick="markComplete('${esc(h.id)}')">✓ ${isToday?'Mark Complete':'Mark '+dl}</button>`;
+      ?`<button class="btn-complete done" onclick="unmarkComplete('${esc(h.id)}')" title="Click to undo">✓ ${dl}</button>`
+      :`<button class="btn-complete${!isToday?' retroactive':''}" onclick="markComplete('${esc(h.id)}')">✓ Mark Complete</button>`;
   return `
 <article class="${cls}" data-cadence="${esc(h.cadence)}" data-id="${esc(h.id)}" draggable="true"${colorStyle}
   ondragstart="dragStart(event,'${esc(h.id)}')"
@@ -1581,8 +1581,7 @@ function markComplete(id){
   habit.modifiedAt=new Date().toISOString();
   save(data); renderHabits();
   const s=streak(habit);
-  const suffix=_isViewingToday()?'':`  (retroactive)`;
-  toast(`✓ "${habit.name}" marked complete!`+(s>1?` ${s}-${habit.cadence} streak!`:'')+suffix);
+  toast(`✓ "${habit.name}" marked complete!`+(s>1?` ${s}-${habit.cadence} streak!`:''));
 }
 
 function unmarkComplete(id){
