@@ -233,6 +233,7 @@ a.auth-in:hover{background:rgba(155,241,255,.2)}
 .btn-complete:hover:not(:disabled):not(.done){background:rgba(155,241,255,.25);border-color:var(--accent);color:var(--accent)}
 .btn-complete:disabled{cursor:default}
 .btn-complete.done{cursor:pointer}
+.btn-complete.retroactive{border-style:dashed;opacity:.8}
 .btn-complete.done:hover{background:rgba(236,141,129,.12);border-color:rgba(236,141,129,.45);color:rgba(236,141,129,.9)}
 .btn-complete.done:hover::after{content:' — Undo?'}
 .tile-card.completed .btn-complete{background:rgba(135,197,164,.22);border-color:rgba(135,197,164,.45);color:rgba(255,255,255,.75)}
@@ -1438,12 +1439,8 @@ function renderCard(h){
   const completeBtn=exp
     ?`<button class="btn-complete" disabled style="opacity:.4">Expired</button>`
     :done
-      ?(isToday
-        ?`<button class="btn-complete done" onclick="unmarkComplete('${esc(h.id)}')" title="Click to undo">✓ ${dl}</button>`
-        :`<button class="btn-complete done" disabled style="cursor:default">✓ ${dl}</button>`)
-      :(isToday
-        ?`<button class="btn-complete" onclick="markComplete('${esc(h.id)}')">✓ Mark Complete</button>`
-        :`<button class="btn-complete" disabled style="opacity:.45">${esc(dl)}</button>`);
+      ?`<button class="btn-complete done" onclick="unmarkComplete('${esc(h.id)}')" title="Click to undo">✓ ${dl}${!isToday?' (retroactive)':''}</button>`
+      :`<button class="btn-complete${!isToday?' retroactive':''}" onclick="markComplete('${esc(h.id)}')">✓ ${isToday?'Mark Complete':'Mark '+dl}</button>`;
   return `
 <article class="${cls}" data-cadence="${esc(h.cadence)}" data-id="${esc(h.id)}" draggable="true"${colorStyle}
   ondragstart="dragStart(event,'${esc(h.id)}')"
@@ -1575,23 +1572,24 @@ function dragEnd(e){
    MARK COMPLETE
    ============================================================ */
 function markComplete(id){
-  if(!_isViewingToday()) return;
   const data=load(), habit=data.habits.find(h=>h.id===id);
-  if(!habit||doneThisPeriod(habit,new Date())||expired(habit)) return;
+  if(!habit||doneThisPeriod(habit,_viewDate)||expired(habit)) return;
   if(!habit.completions) habit.completions=[];
-  habit.completions.push(new Date().toISOString());
+  // Use noon of _viewDate so the period key resolves to the correct day regardless of timezone
+  const ts=new Date(_viewDate); ts.setHours(12,0,0,0);
+  habit.completions.push(ts.toISOString());
   habit.modifiedAt=new Date().toISOString();
   save(data); renderHabits();
   const s=streak(habit);
-  toast(`✓ "${habit.name}" marked complete!`+(s>1?` ${s}-${habit.cadence} streak!`:''));
+  const suffix=_isViewingToday()?'':`  (retroactive)`;
+  toast(`✓ "${habit.name}" marked complete!`+(s>1?` ${s}-${habit.cadence} streak!`:'')+suffix);
 }
 
 function unmarkComplete(id){
-  if(!_isViewingToday()) return;
   const data=load(), habit=data.habits.find(h=>h.id===id);
   if(!habit) return;
   const ec=effectiveCadence(habit);
-  const cur=periodKey(ec,new Date());
+  const cur=periodKey(ec,_viewDate);
   habit.completions=(habit.completions||[]).filter(c=>periodKey(ec,new Date(c))!==cur);
   habit.modifiedAt=new Date().toISOString();
   save(data); renderHabits();
