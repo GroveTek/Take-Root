@@ -1032,21 +1032,23 @@ function _pushToCloud(d){
     method:'POST',
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify({habits:d.habits||[]})
-  }).catch(()=>{});
+  }).then(r=>{ if(!r.ok) toast(`Sync error ${r.status} — changes saved locally.`,'err'); })
+    .catch(()=>toast('Sync unreachable — changes saved locally.','err'));
 }
 
 async function syncFromCloud(){
   if(!_authUser) return;
   try{
     const res=await fetch('/api/habits');
-    if(!res.ok) return;
+    if(!res.ok){ toast(`Cloud fetch error ${res.status}`,'err'); return; }
     const {habits:cloud}=await res.json();
     if(!Array.isArray(cloud)) return;
     const local=load();
     const merged=mergeHabits(local.habits||[],cloud);
     const data={habits:merged};
     try{ localStorage.setItem(storeKey(),JSON.stringify(data)); }catch(e){}
-  }catch(e){}
+    _pushToCloud(data); // push merged result back so cloud stays in sync
+  }catch(e){ toast('Could not reach sync API.','err'); }
 }
 
 async function initAuth(){
