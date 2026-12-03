@@ -114,7 +114,6 @@ a.auth-in:hover{background:rgba(155,241,255,.2)}
   .form-actions .button{width:100%;text-align:center}
 }
 @media(max-width:480px){
-  .logo span{display:none}
   #nav-menu{width:100%;right:-105%}
   .modal-overlay{align-items:flex-end;padding:0}
   .modal{
@@ -677,12 +676,6 @@ body.is-preload *{animation:none!important;transition:none!important}
     <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
     <button class="filter-btn" onclick="setFilter('pending',this)">Pending</button>
     <button class="filter-btn" onclick="setFilter('completed',this)">Completed</button>
-    <button class="filter-btn" onclick="setFilter('hourly',this)">Hourly</button>
-    <button class="filter-btn" onclick="setFilter('daily',this)">Daily</button>
-    <button class="filter-btn" onclick="setFilter('weekly',this)">Weekly</button>
-    <button class="filter-btn" onclick="setFilter('bi-weekly',this)">Bi-Weekly</button>
-    <button class="filter-btn" onclick="setFilter('monthly',this)">Monthly</button>
-    <button class="filter-btn" onclick="setFilter('custom',this)">Custom</button>
     <button class="filter-btn" id="view-toggle-btn" onclick="toggleView()">Minimalist</button>
   </div>
   <section id="habits-section" class="tiles" aria-label="Habits"></section>
@@ -698,9 +691,23 @@ body.is-preload *{animation:none!important;transition:none!important}
 <!-- ===== FOOTER ===== -->
 <footer id="footer">
   <div class="footer-inner">
-    Habit Tracker — data stored in your browser. Import/export <code>.habit</code> files to back up and restore.
+    <span id="footer-quote"></span>
   </div>
 </footer>
+<script>
+(function(){
+  const quotes=[
+    '"Plan for what it is difficult while it is easy, do what is great while it is small." — Sun Tzu',
+    '"It does not matter how slowly you go so long as you do not stop." — Confucius',
+    '"Perseverance is failing 19 times and succeeding the 20th." — Julie Andrews',
+    '"Never confuse a single defeat with a final defeat." — F. Scott Fitzgerald',
+    '"Perseverance is not a long race; it is many short races one after another." — Walter Elliot',
+    '"If you are going through hell, keep going." — Winston Churchill'
+  ];
+  const el=document.getElementById('footer-quote');
+  if(el) el.textContent=quotes[Math.floor(Math.random()*quotes.length)];
+})();
+</script>
 </div><!-- end #wrapper -->
 
 <!-- ===== FILE DROP OVERLAY ===== -->
