@@ -1020,7 +1020,7 @@ body.is-preload *{animation:none!important;transition:none!important}
 const STORE_BASE = 'habitTrackerV1';
 let _authUser = null;
 function storeKey(){ return _authUser ? STORE_BASE+'_'+_authUser.userId : STORE_BASE; }
-function load(){ try{ return JSON.parse(localStorage.getItem(storeKey()))||{habits:[]} }catch(e){ return {habits:[]} } }
+function load(){ try{ const d=JSON.parse(localStorage.getItem(storeKey())); return d?{habits:d.habits||[],deleted:d.deleted||[]}:{habits:[],deleted:[]}; }catch(e){ return {habits:[],deleted:[]} } }
 function save(d){ try{ localStorage.setItem(storeKey(),JSON.stringify(d)) }catch(e){ toast('Storage full.','err') } _pushToCloud(d); }
 
 /* ============================================================
@@ -1031,7 +1031,7 @@ function _pushToCloud(d){
   fetch('/api/habits',{
     method:'POST',
     headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({habits:d.habits||[]})
+    body:JSON.stringify({habits:d.habits||[],deleted:d.deleted||[]})
   }).then(r=>{ if(!r.ok) toast(`Sync error ${r.status} — changes saved locally.`,'err'); })
     .catch(()=>toast('Sync unreachable — changes saved locally.','err'));
 }
@@ -1041,13 +1041,15 @@ async function syncFromCloud(){
   try{
     const res=await fetch('/api/habits');
     if(!res.ok){ toast(`Cloud fetch error ${res.status}`,'err'); return; }
-    const {habits:cloud}=await res.json();
-    if(!Array.isArray(cloud)) return;
+    const json=await res.json();
+    const cloudHabits=Array.isArray(json.habits)?json.habits:[];
+    const cloudDeleted=Array.isArray(json.deleted)?json.deleted:[];
     const local=load();
-    const merged=mergeHabits(local.habits||[],cloud);
-    const data={habits:merged};
+    const deletedSet=new Set([...(local.deleted||[]),...cloudDeleted]);
+    const merged=mergeHabits(local.habits||[],cloudHabits).filter(h=>!deletedSet.has(h.id));
+    const data={habits:merged,deleted:[...deletedSet]};
     try{ localStorage.setItem(storeKey(),JSON.stringify(data)); }catch(e){}
-    _pushToCloud(data); // push merged result back so cloud stays in sync
+    _pushToCloud(data);
   }catch(e){ toast('Could not reach sync API.','err'); }
 }
 
@@ -1721,6 +1723,8 @@ function confirmDelete(id,name){
 function deleteHabit(id){
   const data=load(), habit=data.habits.find(h=>h.id===id), name=habit?habit.name:'Habit';
   data.habits=data.habits.filter(h=>h.id!==id);
+  if(!data.deleted) data.deleted=[];
+  if(!data.deleted.includes(id)) data.deleted.push(id);
   save(data); closeModal('confirm-modal'); renderHabits();
   toast(`"${name}" deleted.`);
 }
